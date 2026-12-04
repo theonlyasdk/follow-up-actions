@@ -6,6 +6,7 @@ An Antigravity plugin that renders **clickable follow-up action pills** inline a
 
 - **Multi-select pills:** Click any pill to toggle it, then click **Run** to send a single action or combine multiple selected actions into a numbered prompt (non-blocking, so it queues cleanly when the agent is busy).
 - **Per-pill dismiss (`×`):** Click `×` on any pill to queue it for dismissal alongside your Run action, persisting it under `## Do Not Suggest` in `rules/AGENTS.md` so it won't be suggested again.
+- **Inline regenerate (`↻`):** Click `↻` next to the settings pill to immediately generate a fresh set of follow-up actions for the current response.
 - **Inline settings bar:** Click the sliders pill at the end of the row to adjust:
   - **Count (`1`–`10`):** Use **Apply now** to regenerate immediately or **Next run** to save for future turns.
   - **Run button alignment:** Switch **Run** between **Left** and **Right** (saved in `prefs.json`).

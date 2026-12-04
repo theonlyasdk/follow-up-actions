@@ -42,6 +42,7 @@ const SPARK_ICON = `<svg class="header-icon" viewBox="0 0 16 16" fill="none" ari
 const ACTION_ICON = `<svg class="pill-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 4.5V8.5C3.5 9.60457 4.39543 10.5 5.5 10.5H12.5M12.5 10.5L9.75 7.75M12.5 10.5L9.75 13.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CHECK_ICON = `<svg class="pill-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const SLIDERS_ICON = `<svg class="cfg-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="5.5" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="6.5" cy="11.5" r="1.4" fill="currentColor"/></svg>`;
+const REFRESH_ICON = `<svg class="cfg-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function render() {
   if (currentActions.length === 0) {
@@ -140,7 +141,10 @@ function render() {
     </div>
     <div class="list">
       ${itemsHtml}
-      <button type="button" id="cfg-toggle" class="action-btn ${animClass} ${showConfig ? 'is-selected' : ''}" style="--i:${Math.min(currentActions.length, 10)}" title="Configure follow-up options">
+      <button type="button" id="regen-btn" class="action-btn ${animClass}" style="--i:${Math.min(currentActions.length, 10)}" ${!canSend ? 'disabled' : ''} title="Regenerate follow-up actions" aria-label="Regenerate follow-up actions">
+        ${REFRESH_ICON}
+      </button>
+      <button type="button" id="cfg-toggle" class="action-btn ${animClass} ${showConfig ? 'is-selected' : ''}" style="--i:${Math.min(currentActions.length + 1, 11)}" title="Configure follow-up options">
         ${SLIDERS_ICON}<span class="label">${configuredCount}</span>
       </button>
     </div>
@@ -269,6 +273,27 @@ function render() {
       render();
     });
   }
+
+  document.getElementById('regen-btn')?.addEventListener('click', () => {
+    errorMessage = null;
+    configStatus = 'Regenerating…';
+    render();
+    app
+      .sendMessage({
+        role: 'user',
+        content: [
+          {
+            type: 'text',
+            text: `Regenerate ${configuredCount} new follow-up actions for this response.`,
+          },
+        ],
+      })
+      .catch((err) => {
+        errorMessage = err instanceof Error ? err.message : 'Failed to regenerate';
+        configStatus = null;
+        render();
+      });
+  });
 
   document.getElementById('cfg-toggle')?.addEventListener('click', () => {
     showConfig = !showConfig;

@@ -13,3 +13,12 @@ Guidelines:
 - Do not duplicate the 5 actions in plain text when `suggest_follow_ups` succeeds; let the interactive buttons be the follow-up list.
 - If `suggest_follow_ups` is unavailable or fails, fall back to a `### Follow-Up Actions` numbered list (`1.` through `5.`).
 - Skip follow-up actions only when asking a clarifying question before starting work.
+
+## Do Not Suggest
+- Check GitHub Actions workflow run status
+- Add preset numbers (3, 5, 7, 10) to inline bar
+- Add keyboard shortcuts (1–5) to toggle pills
+- Test installing from GitHub in a temp folder
+- Add keyboard shortcut (R) to regenerate
+- Auto-clear status badge after 3 seconds
+- Verify CI workflow passes on GitHub

@@ -4,6 +4,8 @@
   "description": "Appends 5 context-aware follow-up actions at the end of every completed task.",
   "logo": "assets/logo.svg",
   "version": "1.0.0",
+  "homepage": "https://github.com/theonlyasdk/follow-up-actions",
+  "repository": "https://github.com/theonlyasdk/follow-up-actions",
   "suggestedPrompts": [
     "Suggest 5 follow-up actions for my current task",
     "Customize the follow-up pill styling and animation",

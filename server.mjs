@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -6,7 +6,9 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const APP_HTML_PATH = join(ROOT, 'dist', 'app.html');
+const APP_HTML_PATH = existsSync(join(ROOT, 'app.html'))
+  ? join(ROOT, 'app.html')
+  : join(ROOT, 'dist', 'app.html');
 const APP_URI = 'ui://follow-up-actions/app.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 

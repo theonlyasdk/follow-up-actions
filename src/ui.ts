@@ -13,8 +13,10 @@ const root = document.getElementById('app')!;
 const app = new App({ name: 'Follow-Up Actions', version: '1.0.0' }, {});
 
 let currentActions: FollowUpAction[] = [];
-let sendingIndex: number | null = null;
-let sentIndex: number | null = null;
+let selectedIndices = new Set<number>();
+let sentIndices = new Set<number>();
+let isSending = false;
+let hasAnimated = false;
 let errorMessage: string | null = null;
 
 function applyTheme(ctx: ReturnType<App['getHostContext']>) {
@@ -31,6 +33,7 @@ function escapeHtml(text: string): string {
 
 const SPARK_ICON = `<svg class="header-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5L9.4 5.6L13.5 7L9.4 8.4L8 12.5L6.6 8.4L2.5 7L6.6 5.6L8 1.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`;
 const ACTION_ICON = `<svg class="pill-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 4.5V8.5C3.5 9.60457 4.39543 10.5 5.5 10.5H12.5M12.5 10.5L9.75 7.75M12.5 10.5L9.75 13.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHECK_ICON = `<svg class="pill-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function render() {
   if (currentActions.length === 0) {
@@ -39,64 +42,109 @@ function render() {
   }
 
   const canSend = Boolean(app.getHostCapabilities()?.message);
+  const animClass = hasAnimated ? 'no-anim' : '';
+  hasAnimated = true;
 
   const itemsHtml = currentActions
     .slice(0, 5)
     .map((action, idx) => {
-      const isSending = sendingIndex === idx;
-      const isSent = sentIndex === idx;
-      const suffix = isSending
-        ? '<span class="status">…</span>'
-        : isSent
-          ? '<span class="status">✓</span>'
-          : '';
+      const isSelected = selectedIndices.has(idx);
+      const isSent = sentIndices.has(idx);
+      const icon = isSelected || isSent ? CHECK_ICON : ACTION_ICON;
       return `
         <button
           type="button"
-          class="action-btn ${isSent ? 'is-sent' : ''}"
+          class="action-btn ${animClass} ${isSelected ? 'is-selected' : ''} ${isSent ? 'is-sent' : ''}"
           style="--i:${idx}"
           data-idx="${idx}"
-          ${!canSend || sendingIndex !== null ? 'disabled' : ''}
+          ${!canSend || isSending ? 'disabled' : ''}
+          aria-pressed="${isSelected}"
           title="${escapeHtml(action.prompt || action.label)}"
         >
-          ${ACTION_ICON}
+          ${icon}
           <span class="label">${escapeHtml(action.label)}</span>
-          ${suffix}
         </button>
       `;
     })
     .join('');
 
+  const selectedCount = selectedIndices.size;
+  const sendBarHtml =
+    selectedCount > 0
+      ? `<div class="send-bar">
+          <button type="button" id="send-btn" class="send-btn" ${!canSend || isSending ? 'disabled' : ''}>
+            ${isSending ? 'Sending…' : selectedCount === 1 ? 'Run action' : `Run ${selectedCount} actions`}
+          </button>
+          <button type="button" id="clear-btn" class="clear-btn" ${isSending ? 'disabled' : ''}>Clear</button>
+        </div>`
+      : '';
+
   root.innerHTML = `
     <div class="header">${SPARK_ICON}<span>Follow-up actions</span></div>
     <div class="list">${itemsHtml}</div>
+    ${sendBarHtml}
     ${errorMessage ? `<div class="error">${escapeHtml(errorMessage)}</div>` : ''}
   `;
 
   root.querySelectorAll<HTMLButtonElement>('.action-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.idx);
-      const action = currentActions[idx];
-      if (!action || sendingIndex !== null) return;
+      if (isSending || Number.isNaN(idx)) return;
+      errorMessage = null;
+      if (selectedIndices.has(idx)) {
+        selectedIndices.delete(idx);
+      } else {
+        selectedIndices.add(idx);
+      }
+      render();
+    });
+  });
+
+  const sendBtn = document.getElementById('send-btn');
+  if (sendBtn) {
+    sendBtn.addEventListener('click', async () => {
+      if (isSending || selectedIndices.size === 0) return;
+      const ordered = [...selectedIndices].sort((a, b) => a - b);
+      const prompts = ordered
+        .map((i) => currentActions[i])
+        .filter(Boolean)
+        .map((a) => a.prompt || a.label);
+      if (prompts.length === 0) return;
+
+      const text =
+        prompts.length === 1
+          ? prompts[0]
+          : `Please do the following:\n${prompts.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
 
       errorMessage = null;
-      sendingIndex = idx;
+      isSending = true;
       render();
 
       try {
         await app.sendMessage({
           role: 'user',
-          content: [{ type: 'text', text: action.prompt || action.label }],
+          content: [{ type: 'text', text }],
         });
-        sentIndex = idx;
+        ordered.forEach((i) => sentIndices.add(i));
+        selectedIndices.clear();
       } catch (err) {
         errorMessage = err instanceof Error ? err.message : 'Failed to send message';
       } finally {
-        sendingIndex = null;
+        isSending = false;
         render();
       }
     });
-  });
+  }
+
+  const clearBtn = document.getElementById('clear-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (isSending) return;
+      selectedIndices.clear();
+      errorMessage = null;
+      render();
+    });
+  }
 }
 
 function normalizeActions(raw: unknown): FollowUpAction[] {
@@ -129,7 +177,9 @@ app.ontoolresult = (result) => {
   const actions = normalizeActions(structured?.actions);
   if (actions.length > 0) {
     currentActions = actions;
-    sentIndex = null;
+    selectedIndices.clear();
+    sentIndices.clear();
+    hasAnimated = false;
     errorMessage = null;
     render();
   }

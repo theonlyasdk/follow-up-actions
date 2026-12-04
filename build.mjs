@@ -119,8 +119,62 @@ const html = `<!DOCTYPE html>
     opacity: 0.55;
     cursor: default;
   }
+  .action-btn.no-anim {
+    opacity: 1;
+    animation: none;
+  }
+  .action-btn.is-selected {
+    background: var(--color-background-tertiary, rgba(59, 130, 246, 0.14));
+    border-color: var(--color-ring-info, rgba(59, 130, 246, 0.6));
+  }
+  .action-btn.is-selected .pill-icon {
+    opacity: 1;
+    color: var(--color-text-info, #60a5fa);
+  }
   .action-btn.is-sent {
     border-color: var(--color-border-success, rgba(34, 197, 94, 0.45));
+  }
+  .send-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .send-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-ring-info, rgba(59, 130, 246, 0.55));
+    background: var(--color-background-info, rgba(59, 130, 246, 0.16));
+    color: var(--color-text-primary, inherit);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, transform 0.12s ease, opacity 0.12s ease;
+  }
+  .send-btn:hover:not(:disabled) {
+    background: var(--color-background-tertiary, rgba(59, 130, 246, 0.25));
+  }
+  .send-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .send-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .clear-btn {
+    background: transparent;
+    border: none;
+    padding: 4px 6px;
+    color: var(--color-text-secondary, #8e8e93);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .clear-btn:hover:not(:disabled) {
+    color: var(--color-text-primary, inherit);
   }
   .label {
     white-space: nowrap;
@@ -164,3 +218,17 @@ const html = `<!DOCTYPE html>
 
 writeFileSync(join(outDir, 'app.html'), html, 'utf8');
 console.log('Built dist/app.html (' + html.length + ' bytes)');
+
+await esbuild.build({
+  entryPoints: [join(root, 'server.mjs')],
+  bundle: true,
+  minify: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node20',
+  outfile: join(outDir, 'server.mjs'),
+  banner: {
+    js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+  },
+});
+console.log('Built dist/server.mjs');

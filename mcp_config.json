@@ -2,7 +2,7 @@
   "mcpServers": {
     "ui": {
       "command": "node",
-      "args": ["${PLUGIN_ROOT}/server.mjs"]
+      "args": ["${PLUGIN_ROOT}/dist/server.mjs"]
     }
   }
 }

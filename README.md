@@ -12,6 +12,21 @@ An Antigravity plugin that renders **clickable follow-up action pills** inline a
   - **Run button alignment:** Switch **Run** between **Left** and **Right** (saved in `prefs.json`).
   - **Reset dismissed:** Clear the `## Do Not Suggest` list with one click.
 
+## Usage / Preview
+
+At the end of each completed task, the plugin renders an inline row of clickable pills:
+
+```text
+✦ Follow-up actions
+[ ↳ Add unit tests × ] [ ↳ Commit & push × ] [ ↳ Refactor helper × ] [ ↻ ] [ ⚙ 5 ]
+
+  Count [ − 5 + ]  [ Apply now ] [ Next run ]   Run [ Left | Right ]  [ Reset dismissed (0) ]
+```
+
+- Click any pill to select it (click multiple to batch them), then click **Run**.
+- Click `×` on a pill to dismiss it permanently from future suggestions.
+- Click `↻` to regenerate a fresh set, or `⚙ 5` to open the inline settings bar (`Esc` or click outside to close).
+
 ## Installation
 
 Clone this repository into your Antigravity plugins directory (`~/.gemini/config/plugins/`):

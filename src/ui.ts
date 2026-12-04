@@ -476,6 +476,13 @@ document.addEventListener('click', (e) => {
   render();
 });
 
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && showConfig) {
+    showConfig = false;
+    render();
+  }
+});
+
 (async () => {
   await app.connect();
   applyTheme(app.getHostContext());

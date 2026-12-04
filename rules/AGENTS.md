@@ -3,7 +3,7 @@
 At the end of every completed task or substantive response (as your final tool call after all edits and checks finish), call the `suggest_follow_ups` tool on the `follow-up-actions_ui` MCP server with **5** concise, actionable next steps tailored to the work just completed so they appear as clickable buttons inline in the chat.
 
 Placement:
-- Write your main response text in the same turn *when* you call `suggest_follow_ups` (so the response appears above the tool widget), and avoid adding extra prose after `suggest_follow_ups` returns so the buttons stay at the bottom.
+- Write your main response text in the same turn *when* you call `suggest_follow_ups` (so the response appears above the tool widget), and after `suggest_follow_ups` returns, output only a minimal single-character marker (e.g. `·`) to end the turn cleanly without noticeable text below the pills.
 
 Guidelines:
 - Each item should have a short `label` (a single concise line) and a `prompt` (the message to send if clicked).

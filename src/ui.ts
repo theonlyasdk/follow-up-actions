@@ -21,7 +21,6 @@ let pendingCount = 5;
 let totalDismissedCount = 0;
 let runPosition: 'left' | 'right' = 'left';
 let showConfig = false;
-let menuPos: { top: number; left: number } | null = null;
 let configStatus: string | null = null;
 let isApplyingConfig = false;
 let hasAnimated = false;
@@ -89,36 +88,27 @@ function render() {
     .join('');
 
   const configMenuHtml = showConfig
-    ? `<div class="menu-backdrop" id="menu-backdrop"></div>
-       <div class="menu-card" role="menu" style="${menuPos ? `top:${menuPos.top}px;left:${menuPos.left}px;` : ''}">
-        <div class="menu-header">Follow-up count</div>
-        <div class="menu-stepper-row">
-          <button type="button" id="dec-btn" class="menu-step-btn" ${pendingCount <= 1 || isApplyingConfig ? 'disabled' : ''} aria-label="Decrease count">−</button>
-          <span class="menu-step-val">${pendingCount}</span>
-          <button type="button" id="inc-btn" class="menu-step-btn" ${pendingCount >= 10 || isApplyingConfig ? 'disabled' : ''} aria-label="Increase count">+</button>
+    ? `<div class="inline-cfg" role="region" aria-label="Follow-up settings">
+        <div class="cfg-group">
+          <span class="cfg-label">Count</span>
+          <div class="stepper">
+            <button type="button" id="dec-btn" class="step-btn" ${pendingCount <= 1 || isApplyingConfig ? 'disabled' : ''} aria-label="Decrease count">−</button>
+            <span class="step-val">${pendingCount}</span>
+            <button type="button" id="inc-btn" class="step-btn" ${pendingCount >= 10 || isApplyingConfig ? 'disabled' : ''} aria-label="Increase count">+</button>
+          </div>
+          <button type="button" id="apply-now-btn" class="cfg-btn primary" ${!canSend || isApplyingConfig ? 'disabled' : ''}>Apply now</button>
+          <button type="button" id="apply-next-btn" class="cfg-btn" ${!canCallTool || isApplyingConfig ? 'disabled' : ''}>Next run</button>
         </div>
-        <div class="menu-divider"></div>
-        <div class="menu-pref-row">
-          <span class="menu-pref-label">Run button</span>
+        <div class="cfg-group">
+          <span class="cfg-label">Run</span>
           <div class="seg-group" role="group" aria-label="Run button side">
             <button type="button" id="pos-left-btn" class="seg-btn ${runPosition === 'left' ? 'is-active' : ''}">Left</button>
             <button type="button" id="pos-right-btn" class="seg-btn ${runPosition === 'right' ? 'is-active' : ''}">Right</button>
           </div>
+          <button type="button" id="reset-dismissed-btn" class="cfg-btn" ${!canCallTool || totalDismissedCount === 0 || isApplyingConfig ? 'disabled' : ''}>
+            Reset dismissed (${totalDismissedCount})
+          </button>
         </div>
-        <div class="menu-divider"></div>
-        <button type="button" id="apply-now-btn" class="menu-item" ${!canSend || isApplyingConfig ? 'disabled' : ''}>
-          <span>Apply to current run</span>
-          <span class="menu-chevron">›</span>
-        </button>
-        <button type="button" id="apply-next-btn" class="menu-item" ${!canCallTool || isApplyingConfig ? 'disabled' : ''}>
-          <span>Save for next run</span>
-          <span class="menu-chevron">✓</span>
-        </button>
-        <div class="menu-divider"></div>
-        <button type="button" id="reset-dismissed-btn" class="menu-item" ${!canCallTool || totalDismissedCount === 0 || isApplyingConfig ? 'disabled' : ''}>
-          <span>Reset dismissed</span>
-          <span class="menu-chevron">${totalDismissedCount}</span>
-        </button>
       </div>`
     : '';
 
@@ -143,7 +133,6 @@ function render() {
         </div>`
       : '';
 
-  root.classList.toggle('has-popup', showConfig);
   root.innerHTML = `
     <div class="header-row">
       <div class="header">${SPARK_ICON}<span>Follow-up actions</span></div>
@@ -281,23 +270,10 @@ function render() {
     });
   }
 
-  document.getElementById('cfg-toggle')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget as HTMLElement;
+  document.getElementById('cfg-toggle')?.addEventListener('click', () => {
     showConfig = !showConfig;
-    if (showConfig) {
-      pendingCount = configuredCount;
-      const rect = btn.getBoundingClientRect();
-      const menuWidth = 236;
-      const left = Math.max(4, Math.min(rect.left, window.innerWidth - menuWidth - 8));
-      const top = Math.max(4, rect.bottom + 6);
-      menuPos = { top, left };
-    }
+    if (showConfig) pendingCount = configuredCount;
     configStatus = null;
-    render();
-  });
-
-  document.getElementById('menu-backdrop')?.addEventListener('click', () => {
-    showConfig = false;
     render();
   });
 
@@ -470,7 +446,7 @@ app.onhostcontextchanged = (ctx) => {
 document.addEventListener('click', (e) => {
   if (!showConfig) return;
   const target = e.target as Element | null;
-  if (target?.closest('.menu-card') || target?.closest('#cfg-toggle')) return;
+  if (target?.closest('.inline-cfg') || target?.closest('#cfg-toggle')) return;
   showConfig = false;
   render();
 });

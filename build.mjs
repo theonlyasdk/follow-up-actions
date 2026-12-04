@@ -41,9 +41,6 @@ const html = `<!DOCTYPE html>
     flex-direction: column;
     align-items: flex-start;
   }
-  #app.has-popup {
-    min-height: 290px;
-  }
   .header-row {
     display: flex;
     align-items: center;
@@ -68,44 +65,89 @@ const html = `<!DOCTYPE html>
     height: 12px;
     opacity: 0.7;
   }
-  .menu-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: transparent;
-  }
-  .menu-card {
-    position: fixed;
-    top: 32px;
-    left: 4px;
-    z-index: 50;
-    width: 236px;
-    padding: 6px;
-    border-radius: 12px;
-    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
-    background: var(--color-background-primary, #1c1c1e);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  .inline-cfg {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .menu-pref-row {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 8px;
+    gap: 8px 14px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
+    background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
+    animation: pill-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  .menu-pref-label {
-    font-size: 12px;
+  .cfg-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .cfg-label {
+    font-size: 11.5px;
     font-weight: 500;
     color: var(--color-text-secondary, #8e8e93);
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.25));
+    overflow: hidden;
+  }
+  .step-btn {
+    background: transparent;
+    border: none;
+    color: var(--color-text-primary, inherit);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+  .step-btn:hover:not(:disabled) {
+    background: var(--color-background-tertiary, rgba(128, 128, 128, 0.16));
+  }
+  .step-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .step-val {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 18px;
+    text-align: center;
+  }
+  .cfg-btn {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.25));
+    background: transparent;
+    color: var(--color-text-primary, inherit);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.12s ease, opacity 0.12s ease;
+  }
+  .cfg-btn.primary {
+    border-color: var(--color-ring-info, rgba(59, 130, 246, 0.55));
+    background: var(--color-background-info, rgba(59, 130, 246, 0.16));
+  }
+  .cfg-btn:hover:not(:disabled) {
+    background: var(--color-background-tertiary, rgba(128, 128, 128, 0.16));
+  }
+  .cfg-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
   .seg-group {
     display: inline-flex;
     padding: 2px;
     border-radius: 9999px;
     border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
-    background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
+    background: var(--color-background-primary, rgba(128, 128, 128, 0.08));
   }
   .seg-btn {
     border: none;
@@ -122,76 +164,6 @@ const html = `<!DOCTYPE html>
   .seg-btn.is-active {
     background: var(--color-background-tertiary, rgba(128, 128, 128, 0.24));
     color: var(--color-text-primary, inherit);
-  }
-  .menu-header {
-    padding: 4px 8px 2px;
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--color-text-secondary, #8e8e93);
-  }
-  .menu-stepper-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 8px 6px;
-  }
-  .menu-step-btn {
-    width: 26px;
-    height: 24px;
-    border-radius: 6px;
-    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
-    background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
-    color: var(--color-text-primary, inherit);
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .menu-step-btn:hover:not(:disabled) {
-    background: var(--color-background-tertiary, rgba(128, 128, 128, 0.16));
-  }
-  .menu-step-btn:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .menu-step-val {
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .menu-divider {
-    height: 1px;
-    background: var(--color-border-primary, rgba(128, 128, 128, 0.18));
-    margin: 4px 0;
-  }
-  .menu-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 7px 8px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--color-text-primary, inherit);
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.12s ease;
-  }
-  .menu-item:hover:not(:disabled) {
-    background: var(--color-background-tertiary, rgba(128, 128, 128, 0.14));
-  }
-  .menu-item:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  .menu-chevron {
-    font-size: 13px;
-    color: var(--color-text-secondary, #8e8e93);
   }
   .header-icon {
     width: 13px;

@@ -20,7 +20,6 @@ let pendingCount = 5;
 let showConfig = false;
 let configStatus: string | null = null;
 let isApplyingConfig = false;
-let isSending = false;
 let hasAnimated = false;
 let errorMessage: string | null = null;
 
@@ -64,7 +63,7 @@ function render() {
           class="action-btn ${animClass} ${isSelected ? 'is-selected' : ''} ${isSent ? 'is-sent' : ''}"
           style="--i:${idx}"
           data-idx="${idx}"
-          ${!canSend || isSending ? 'disabled' : ''}
+          ${!canSend ? 'disabled' : ''}
           aria-pressed="${isSelected}"
           title="${escapeHtml(action.prompt || action.label)}"
         >
@@ -99,10 +98,10 @@ function render() {
   const sendBarHtml =
     selectedCount > 0
       ? `<div class="send-bar">
-          <button type="button" id="send-btn" class="send-btn" ${!canSend || isSending ? 'disabled' : ''}>
-            ${isSending ? 'Sending…' : selectedCount === 1 ? 'Run action' : `Run ${selectedCount} actions`}
+          <button type="button" id="send-btn" class="send-btn" ${!canSend ? 'disabled' : ''}>
+            ${selectedCount === 1 ? 'Run action' : `Run ${selectedCount} actions`}
           </button>
-          <button type="button" id="clear-btn" class="clear-btn" ${isSending ? 'disabled' : ''}>Clear</button>
+          <button type="button" id="clear-btn" class="clear-btn">Clear</button>
         </div>`
       : '';
 
@@ -125,8 +124,9 @@ function render() {
   root.querySelectorAll<HTMLButtonElement>('.action-btn[data-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.idx);
-      if (isSending || Number.isNaN(idx)) return;
+      if (Number.isNaN(idx)) return;
       errorMessage = null;
+      configStatus = null;
       if (selectedIndices.has(idx)) {
         selectedIndices.delete(idx);
       } else {
@@ -138,8 +138,8 @@ function render() {
 
   const sendBtn = document.getElementById('send-btn');
   if (sendBtn) {
-    sendBtn.addEventListener('click', async () => {
-      if (isSending || selectedIndices.size === 0) return;
+    sendBtn.addEventListener('click', () => {
+      if (selectedIndices.size === 0) return;
       const ordered = [...selectedIndices].sort((a, b) => a - b);
       const prompts = ordered
         .map((i) => currentActions[i])
@@ -153,29 +153,27 @@ function render() {
           : `Please do the following:\n${prompts.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
 
       errorMessage = null;
-      isSending = true;
+      ordered.forEach((i) => sentIndices.add(i));
+      selectedIndices.clear();
+      configStatus = 'Sent / Queued ✓';
       render();
 
-      try {
-        await app.sendMessage({
+      app
+        .sendMessage({
           role: 'user',
           content: [{ type: 'text', text }],
+        })
+        .catch((err) => {
+          errorMessage = err instanceof Error ? err.message : 'Failed to send message';
+          configStatus = null;
+          render();
         });
-        ordered.forEach((i) => sentIndices.add(i));
-        selectedIndices.clear();
-      } catch (err) {
-        errorMessage = err instanceof Error ? err.message : 'Failed to send message';
-      } finally {
-        isSending = false;
-        render();
-      }
     });
   }
 
   const clearBtn = document.getElementById('clear-btn');
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
-      if (isSending) return;
       selectedIndices.clear();
       errorMessage = null;
       render();

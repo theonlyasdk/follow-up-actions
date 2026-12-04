@@ -10,11 +10,13 @@ Placement (STRICT):
 Guidelines:
 - Each item should have a short `label` (a single concise line) and a `prompt` (the message to send if clicked).
 - Make them specific, practical next steps the user would actually want to do next (e.g., testing the change, fixing edge cases, refactoring, committing to Git, deploying, or building the next feature) — avoid generic meta filler like "List project files" or "Summarize what was done".
+- Never suggest anything listed in `## Do Not Suggest` below, nor any rephrased, closely related, or similar variation of those items.
 - Do not duplicate the 5 actions in plain text when `suggest_follow_ups` succeeds; let the interactive buttons be the follow-up list.
 - If `suggest_follow_ups` is unavailable or fails, fall back to a `### Follow-Up Actions` numbered list (`1.` through `5.`).
 - Skip follow-up actions only when asking a clarifying question before starting work.
 
 ## Do Not Suggest
+Never suggest any item below, nor any rephrased, closely related, or similar variation of them:
 - Check GitHub Actions workflow run status
 - Add preset numbers (3, 5, 7, 10) to inline bar
 - Add keyboard shortcuts (1–5) to toggle pills

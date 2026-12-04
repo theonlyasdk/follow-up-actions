@@ -91,7 +91,7 @@ function addDismissedLabels(labels) {
       merged.push(clean);
     }
   }
-  const section = `## Do Not Suggest\n${merged.map((l) => `- ${l}`).join('\n')}\n`;
+  const section = `## Do Not Suggest\nNever suggest any item below, nor any rephrased, closely related, or similar variation of them:\n${merged.map((l) => `- ${l}`).join('\n')}\n`;
   const idx = md.indexOf('## Do Not Suggest');
   const updated =
     idx === -1

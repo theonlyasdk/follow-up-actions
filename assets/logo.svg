@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="accent" x1="16" y1="20" x2="112" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
+  <!-- Top pill -->
+  <rect x="18" y="24" width="76" height="20" rx="10" fill="url(#accent)" />
+  <!-- Middle pill -->
+  <rect x="18" y="54" width="92" height="20" rx="10" fill="url(#accent)" fill-opacity="0.78" />
+  <!-- Bottom pill -->
+  <rect x="18" y="84" width="60" height="20" rx="10" fill="url(#accent)" fill-opacity="0.56" />
+  <!-- Forward arrow on bottom-right -->
+  <path d="M90 88L104 94L90 100" stroke="#3B82F6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,13 @@
+# Follow-Up Actions
+
+At the end of every completed task or substantive response (as your final tool call after all edits and checks finish), call the `suggest_follow_ups` tool on the `follow-up-actions_ui` MCP server with **5** concise, actionable next steps tailored to the work just completed so they appear as clickable buttons inline in the chat.
+
+Placement:
+- Write your main response text in the same turn *when* you call `suggest_follow_ups` (so the response appears above the tool widget), and avoid adding extra prose after `suggest_follow_ups` returns so the buttons stay at the bottom.
+
+Guidelines:
+- Each item should have a short `label` (a single concise line) and a `prompt` (the message to send if clicked).
+- Make them specific, practical next steps the user would actually want to do next (e.g., testing the change, fixing edge cases, refactoring, committing to Git, deploying, or building the next feature) — avoid generic meta filler like "List project files" or "Summarize what was done".
+- Do not duplicate the 5 actions in plain text when `suggest_follow_ups` succeeds; let the interactive buttons be the follow-up list.
+- If `suggest_follow_ups` is unavailable or fails, fall back to a `### Follow-Up Actions` numbered list (`1.` through `5.`).
+- Skip follow-up actions only when asking a clarifying question before starting work.

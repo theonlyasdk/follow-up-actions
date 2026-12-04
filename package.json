@@ -1,0 +1,14 @@
+{
+  "name": "follow-up-actions-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/sdk": "latest",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "latest"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "follow-up-actions",
+  "displayName": "Follow-Up Actions",
+  "description": "Appends 5 context-aware follow-up actions at the end of every completed task.",
+  "logo": "assets/logo.svg",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Suggest 5 follow-up actions for my current task",
+    "Customize the follow-up pill styling and animation",
+    "Adjust the follow-up actions rule in AGENTS.md"
+  ]
+}

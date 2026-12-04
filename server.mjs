@@ -184,13 +184,16 @@ server.registerTool(
     inputSchema: {
       actions: z
         .array(
-          z.object({
-            label: z.string().describe('Short button label shown to the user'),
-            prompt: z
-              .string()
-              .optional()
-              .describe('Prompt sent to the chat when clicked (defaults to label)'),
-          })
+          z.union([
+            z.string().describe('Action label and prompt'),
+            z.object({
+              label: z.string().describe('Short button label shown to the user'),
+              prompt: z
+                .string()
+                .optional()
+                .describe('Prompt sent to the chat when clicked (defaults to label)'),
+            }),
+          ])
         )
         .min(1)
         .max(10),
@@ -200,12 +203,13 @@ server.registerTool(
   async ({ actions }) => {
     const dismissed = new Set(readDismissedLabels().map((s) => s.toLowerCase()));
     const normalized = actions
-      .filter((a) => !dismissed.has(a.label.trim().toLowerCase()))
-      .slice(0, 10)
-      .map((a) => ({
-        label: a.label,
-        prompt: a.prompt || a.label,
-      }));
+      .map((a) =>
+        typeof a === 'string'
+          ? { label: a, prompt: a }
+          : { label: a.label, prompt: a.prompt || a.label }
+      )
+      .filter((a) => a.label.trim() && !dismissed.has(a.label.trim().toLowerCase()))
+      .slice(0, 10);
     const summary = normalized
       .map((a, i) => `${i + 1}. ${a.label}`)
       .join('\n');

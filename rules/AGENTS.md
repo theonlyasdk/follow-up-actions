@@ -1,6 +1,6 @@
 # Follow-Up Actions
 
-At the end of every completed task or substantive response (as your final tool call after all edits and checks finish), call the `suggest_follow_ups` tool on the `follow-up-actions_ui` MCP server with **5** concise, actionable next steps tailored to the work just completed so they appear as clickable buttons inline in the chat.
+At the end of every completed task or substantive response (as your final tool call after all edits and checks finish), call `call_mcp_tool` with `ServerName: "follow-up-actions_ui"`, `ToolName: "suggest_follow_ups"`, and `Arguments: { "actions": [{ "label": "<short 1-line button label>", "prompt": "<message to send when clicked>" }, ...] }` with **5** concise, actionable next steps tailored to the work just completed so they appear as clickable buttons inline in the chat.
 
 Placement (STRICT):
 - Finish all edits, commands, and other tool calls **first**.

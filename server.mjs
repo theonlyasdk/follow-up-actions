@@ -101,6 +101,55 @@ function addDismissedLabels(labels) {
   return merged;
 }
 
+function readCustomPrefs() {
+  try {
+    const md = readFileSync(RULES_PATH, 'utf8');
+    const start = md.indexOf('## Custom Preferences');
+    if (start === -1) return [];
+    const rest = md.slice(start + '## Custom Preferences'.length);
+    const nextHeading = rest.search(/\r?\n## /);
+    const block = nextHeading === -1 ? rest : rest.slice(0, nextHeading);
+    return block
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith('- '))
+      .map((line) => line.slice(2).trim())
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function writeCustomPrefs(prefs) {
+  const md = readFileSync(RULES_PATH, 'utf8');
+  const start = md.indexOf('## Custom Preferences');
+  const body =
+    prefs.length > 0
+      ? `## Custom Preferences\nAlways respect these user preferences when generating follow-up actions:\n${prefs.map((p) => `- ${p}`).join('\n')}\n`
+      : '';
+  let updated;
+  if (start === -1) {
+    if (!body) return prefs;
+    const dnsIdx = md.indexOf('## Do Not Suggest');
+    updated =
+      dnsIdx === -1
+        ? `${md.trimEnd()}\n\n${body}`
+        : `${md.slice(0, dnsIdx).trimEnd()}\n\n${body}\n${md.slice(dnsIdx)}`;
+  } else {
+    const afterStart = md.slice(start + '## Custom Preferences'.length);
+    const nextHeadingRel = afterStart.search(/\r?\n## /);
+    const end =
+      nextHeadingRel === -1
+        ? md.length
+        : start + '## Custom Preferences'.length + nextHeadingRel + 1;
+    const before = md.slice(0, start).trimEnd();
+    const after = md.slice(end).trimStart();
+    const parts = [before, body.trimEnd(), after].filter(Boolean);
+    updated = parts.join('\n\n') + '\n';
+  }
+  writeFileSync(RULES_PATH, updated, 'utf8');
+  return prefs;
+}
+
 const server = new McpServer(
   { name: 'follow-up-actions', version: '1.0.0' },
   { capabilities: { resources: {}, tools: {} } }
@@ -168,6 +217,7 @@ server.registerTool(
         configuredCount: readConfiguredCount(),
         runPosition: readPrefs().runPosition,
         dismissedCount: dismissed.size,
+        customPrefs: readCustomPrefs(),
       },
     };
   }
@@ -186,6 +236,51 @@ server.registerTool(
     return {
       content: [{ type: 'text', text: 'Cleared dismissed follow-up actions.' }],
       structuredContent: { dismissedCount: 0 },
+    };
+  }
+);
+
+server.registerTool(
+  'add_follow_up_preference',
+  {
+    title: 'Add Follow-Up Preference',
+    description: 'Add a custom user preference note to rules/AGENTS.md.',
+    inputSchema: {
+      note: z.string().min(1).max(200),
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  async ({ note }) => {
+    const existing = readCustomPrefs();
+    const clean = note.trim();
+    const next = existing.some((p) => p.toLowerCase() === clean.toLowerCase())
+      ? existing
+      : [...existing, clean];
+    writeCustomPrefs(next);
+    return {
+      content: [{ type: 'text', text: `Added preference: ${clean}` }],
+      structuredContent: { customPrefs: next },
+    };
+  }
+);
+
+server.registerTool(
+  'remove_follow_up_preference',
+  {
+    title: 'Remove Follow-Up Preference',
+    description: 'Remove a custom user preference note by index from rules/AGENTS.md.',
+    inputSchema: {
+      index: z.number().int().min(0),
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  async ({ index }) => {
+    const existing = readCustomPrefs();
+    const next = existing.filter((_, i) => i !== index);
+    writeCustomPrefs(next);
+    return {
+      content: [{ type: 'text', text: 'Removed preference.' }],
+      structuredContent: { customPrefs: next },
     };
   }
 );

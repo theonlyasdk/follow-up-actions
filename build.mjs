@@ -67,10 +67,8 @@ const html = `<!DOCTYPE html>
   }
   .inline-cfg {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 14px;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
     margin-top: 8px;
     padding: 8px 10px;
@@ -78,6 +76,66 @@ const html = `<!DOCTYPE html>
     border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
     background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
     animation: pill-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .cfg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    width: 100%;
+  }
+  .pref-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .pref-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.25));
+    background: var(--color-background-primary, rgba(0, 0, 0, 0.15));
+    color: var(--color-text-primary, inherit);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  .pref-input:focus {
+    border-color: var(--color-ring-info, rgba(59, 130, 246, 0.6));
+  }
+  .pref-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pref-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px 2px 9px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border-primary, rgba(128, 128, 128, 0.22));
+    background: var(--color-background-primary, rgba(128, 128, 128, 0.1));
+    font-size: 11.5px;
+    color: var(--color-text-secondary, #8e8e93);
+  }
+  .pref-rm {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  .pref-rm:hover:not(:disabled) {
+    opacity: 1;
+    color: var(--color-text-primary, inherit);
   }
   .cfg-group {
     display: inline-flex;

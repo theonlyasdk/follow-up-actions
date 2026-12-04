@@ -19,6 +19,7 @@ let sentIndices = new Set<number>();
 let configuredCount = 5;
 let pendingCount = 5;
 let totalDismissedCount = 0;
+let customPrefs: string[] = [];
 let runPosition: 'left' | 'right' = 'left';
 let showConfig = false;
 let configStatus: string | null = null;
@@ -88,28 +89,45 @@ function render() {
     })
     .join('');
 
+  const customChipsHtml =
+    customPrefs.length > 0
+      ? `<div class="pref-chips">${customPrefs
+          .map(
+            (p, i) =>
+              `<span class="pref-chip"><span>${escapeHtml(p)}</span><button type="button" class="pref-rm" data-pref-idx="${i}" ${!canCallTool || isApplyingConfig ? 'disabled' : ''} aria-label="Remove preference">×</button></span>`
+          )
+          .join('')}</div>`
+      : '';
+
   const configMenuHtml = showConfig
     ? `<div class="inline-cfg" role="region" aria-label="Follow-up settings">
-        <div class="cfg-group">
-          <span class="cfg-label">Count</span>
-          <div class="stepper">
-            <button type="button" id="dec-btn" class="step-btn" ${pendingCount <= 1 || isApplyingConfig ? 'disabled' : ''} aria-label="Decrease count">−</button>
-            <span class="step-val">${pendingCount}</span>
-            <button type="button" id="inc-btn" class="step-btn" ${pendingCount >= 10 || isApplyingConfig ? 'disabled' : ''} aria-label="Increase count">+</button>
+        <div class="cfg-row">
+          <div class="cfg-group">
+            <span class="cfg-label">Count</span>
+            <div class="stepper">
+              <button type="button" id="dec-btn" class="step-btn" ${pendingCount <= 1 || isApplyingConfig ? 'disabled' : ''} aria-label="Decrease count">−</button>
+              <span class="step-val">${pendingCount}</span>
+              <button type="button" id="inc-btn" class="step-btn" ${pendingCount >= 10 || isApplyingConfig ? 'disabled' : ''} aria-label="Increase count">+</button>
+            </div>
+            <button type="button" id="apply-now-btn" class="cfg-btn primary" ${!canSend || isApplyingConfig ? 'disabled' : ''}>Apply now</button>
+            <button type="button" id="apply-next-btn" class="cfg-btn" ${!canCallTool || isApplyingConfig ? 'disabled' : ''}>Next run</button>
           </div>
-          <button type="button" id="apply-now-btn" class="cfg-btn primary" ${!canSend || isApplyingConfig ? 'disabled' : ''}>Apply now</button>
-          <button type="button" id="apply-next-btn" class="cfg-btn" ${!canCallTool || isApplyingConfig ? 'disabled' : ''}>Next run</button>
-        </div>
-        <div class="cfg-group">
-          <span class="cfg-label">Run</span>
-          <div class="seg-group" role="group" aria-label="Run button side">
-            <button type="button" id="pos-left-btn" class="seg-btn ${runPosition === 'left' ? 'is-active' : ''}">Left</button>
-            <button type="button" id="pos-right-btn" class="seg-btn ${runPosition === 'right' ? 'is-active' : ''}">Right</button>
+          <div class="cfg-group">
+            <span class="cfg-label">Run</span>
+            <div class="seg-group" role="group" aria-label="Run button side">
+              <button type="button" id="pos-left-btn" class="seg-btn ${runPosition === 'left' ? 'is-active' : ''}">Left</button>
+              <button type="button" id="pos-right-btn" class="seg-btn ${runPosition === 'right' ? 'is-active' : ''}">Right</button>
+            </div>
+            <button type="button" id="reset-dismissed-btn" class="cfg-btn" ${!canCallTool || totalDismissedCount === 0 || isApplyingConfig ? 'disabled' : ''}>
+              Reset dismissed (${totalDismissedCount})
+            </button>
           </div>
-          <button type="button" id="reset-dismissed-btn" class="cfg-btn" ${!canCallTool || totalDismissedCount === 0 || isApplyingConfig ? 'disabled' : ''}>
-            Reset dismissed (${totalDismissedCount})
-          </button>
         </div>
+        <div class="pref-row">
+          <input type="text" id="pref-input" class="pref-input" placeholder="e.g. fewer test suggestions, focus on UI…" maxlength="200" ${!canCallTool || isApplyingConfig ? 'disabled' : ''} />
+          <button type="button" id="add-pref-btn" class="cfg-btn" ${!canCallTool || isApplyingConfig ? 'disabled' : ''}>Add</button>
+        </div>
+        ${customChipsHtml}
       </div>`
     : '';
 
@@ -340,6 +358,60 @@ function render() {
     }
   });
 
+  const submitPref = async () => {
+    const input = document.getElementById('pref-input') as HTMLInputElement | null;
+    const note = input?.value.trim() ?? '';
+    if (!note || isApplyingConfig || !canCallTool) return;
+    isApplyingConfig = true;
+    errorMessage = null;
+    render();
+    try {
+      const res = await app.callServerTool({
+        name: 'add_follow_up_preference',
+        arguments: { note },
+      });
+      const sc = res.structuredContent as { customPrefs?: string[] } | undefined;
+      if (Array.isArray(sc?.customPrefs)) customPrefs = sc.customPrefs;
+      configStatus = 'Preference saved ✓';
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : 'Failed to save preference';
+    } finally {
+      isApplyingConfig = false;
+      render();
+    }
+  };
+
+  document.getElementById('add-pref-btn')?.addEventListener('click', submitPref);
+  document.getElementById('pref-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitPref();
+    }
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('.pref-rm[data-pref-idx]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const index = Number(btn.dataset.prefIdx);
+      if (Number.isNaN(index) || isApplyingConfig || !canCallTool) return;
+      isApplyingConfig = true;
+      errorMessage = null;
+      render();
+      try {
+        const res = await app.callServerTool({
+          name: 'remove_follow_up_preference',
+          arguments: { index },
+        });
+        const sc = res.structuredContent as { customPrefs?: string[] } | undefined;
+        if (Array.isArray(sc?.customPrefs)) customPrefs = sc.customPrefs;
+      } catch (err) {
+        errorMessage = err instanceof Error ? err.message : 'Failed to remove preference';
+      } finally {
+        isApplyingConfig = false;
+        render();
+      }
+    });
+  });
+
   document.getElementById('dec-btn')?.addEventListener('click', () => {
     if (pendingCount > 1) {
       pendingCount--;
@@ -439,6 +511,7 @@ app.ontoolresult = (result) => {
         configuredCount?: number;
         runPosition?: 'left' | 'right';
         dismissedCount?: number;
+        customPrefs?: string[];
       }
     | undefined;
   const actions = normalizeActions(structured?.actions);
@@ -451,6 +524,9 @@ app.ontoolresult = (result) => {
   }
   if (typeof structured?.dismissedCount === 'number') {
     totalDismissedCount = structured.dismissedCount;
+  }
+  if (Array.isArray(structured?.customPrefs)) {
+    customPrefs = structured.customPrefs;
   }
   if (actions.length > 0) {
     currentActions = actions;
